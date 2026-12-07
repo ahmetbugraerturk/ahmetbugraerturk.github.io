@@ -1,17 +1,37 @@
 @import "tailwindcss";
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
 
-html {
-  scroll-behavior: smooth;
+:root {
+  --pixel: 'Press Start 2P', monospace;
+  --mono:  'VT323', monospace;
+  --sky:   #5C94FC;
+  --dark:  #00007A;
+  --gold:  #F8C300;
+  --red:   #E52319;
+  --green: #38B764;
+  --white: #FFFEFE;
+  --brown: #6B3A00;
 }
 
+html { scroll-behavior: smooth; }
+
 body {
-  background-color: #ffffff;
-  color: #171717;
-  font-family: 'Inter', sans-serif;
+  background: var(--sky);
+  color: var(--white);
+  font-family: var(--mono);
+  font-size: 20px;
   overflow-x: hidden;
 }
 
-::selection {
-  background-color: #22d3ee;
-  color: #fff;
+::selection { background: var(--gold); color: #000; }
+
+@keyframes cursor-blink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+.pixel-cursor::after {
+  content: '█';
+  margin-left: 4px;
+  color: var(--gold);
+  animation: cursor-blink 1s step-end infinite;
 }

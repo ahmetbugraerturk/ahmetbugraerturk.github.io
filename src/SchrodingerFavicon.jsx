@@ -12,8 +12,15 @@ const SchrodingerFavicon = () => {
       document.getElementsByTagName('head')[0].appendChild(link);
     };
 
+    let titleTimeout = null;
+
     // Logic to run when tab visibility changes
     const handleVisibilityChange = () => {
+      if (titleTimeout) {
+        clearTimeout(titleTimeout);
+        titleTimeout = null;
+      }
+
       if (document.hidden) {
         // CASE 1: User switched to another tab -> show box emoji
         setFavicon('📦');
@@ -25,8 +32,9 @@ const SchrodingerFavicon = () => {
         document.title = randomState === '😺' ? "It's Alive!" : "Oops... Ghost!";
 
         // Reset the title back to normal after 2 seconds (optional)
-        setTimeout(() => {
+        titleTimeout = setTimeout(() => {
           document.title = "Ahmet Buğra Ertürk | Portfolio";
+          titleTimeout = null;
         }, 2000);
       }
     };
@@ -39,6 +47,7 @@ const SchrodingerFavicon = () => {
 
     // Cleanup
     return () => {
+      if (titleTimeout) clearTimeout(titleTimeout);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, []);

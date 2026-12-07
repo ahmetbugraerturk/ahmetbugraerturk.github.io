@@ -1,498 +1,839 @@
-import React, { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import rehypeRaw from 'rehype-raw';
-import SchrodingerCat from './SchrodingerCat';
-import SchrodingerFavicon from './SchrodingerFavicon';
-import {
-  Github, Linkedin, Mail, ArrowUpRight,
-  Code, Atom, User, Cpu, BookOpen,
-  GraduationCap, Briefcase, Award, Terminal, Activity,
-  ArrowLeft, FileText, Loader2, Layers
-} from 'lucide-react';
+import { Github, Linkedin, Mail, FileText, ExternalLink } from 'lucide-react';
+import MarioGame from './MarioGame';
+import marioAvatarImg from './assets/mario-me.jpg';
+import realPhotoImg from './assets/me.jpeg';
 
-import profileImg from './assets/me.jpeg';
+const PX = "'Press Start 2P', monospace";
+const VT = "'VT323', monospace";
 
-// --- MAIN APPLICATION ---
-const App = () => {
-  const [currentView, setCurrentView] = useState('home');
-
-  return (
-    <div className="min-h-screen bg-white text-neutral-900 font-sans selection:bg-cyan-500 selection:text-white">
-      <SchrodingerFavicon />
-      {currentView === 'home' ? (
-        <HomeView onNavigateToCoursework={() => setCurrentView('coursework')} />
-      ) : (
-        <CourseworkView onBack={() => setCurrentView('home')} />
-      )}
-
-      {/* EASTER EGG ADDED HERE */}
-      {/* Regardless of page (Home or Coursework), keep the cat always at bottom-right */}
-      <SchrodingerCat />
-
-    </div>
-  );
-
+// Mario palette
+const C = {
+  sky:    '#5C94FC',
+  dark:   '#00007A',
+  box:    '#000000',
+  gold:   '#F8C300',
+  red:    '#E52319',
+  green:  '#38B764',
+  white:  '#FFFEFE',
+  brown:  '#6B3A00',
+  border: '#F8C300',
 };
 
-// --- 1. HOME VIEW (Portfolio) ---
-const HomeView = ({ onNavigateToCoursework }) => {
-  return (
-    <>
-      <nav className="fixed top-0 w-full z-50 bg-white/80 backdrop-blur-md border-b border-neutral-200">
-        <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="text-xl font-bold tracking-tighter text-neutral-900">
-            ABE<span className="text-cyan-600">.</span>
-          </div>
-          <div className="flex gap-6 text-sm font-medium text-neutral-600">
-            <a href="#experience" className="hover:text-black transition-colors">Experience</a>
-            {/*<a href="#projects" className="hover:text-black transition-colors">Projects</a>*/}
-            {/* CV LINK */}
-            <a
-              href="/resume.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="hover:text-black transition-colors">Resume (PDF)
-            </a>
-            <a href="#contact" className="hover:text-black transition-colors">Contact</a>
-          </div>
-        </div>
-      </nav>
-
-      <section className="pt-32 pb-16 px-6 max-w-4xl mx-auto">
-        <div className="flex flex-col md:flex-row items-center gap-10">
-          <div className="flex-1 space-y-5">
-            <h1 className="text-5xl md:text-6xl font-bold tracking-tight text-neutral-900 leading-tight">
-              Ahmet Buğra <br />
-              <span className="text-neutral-600">Ertürk</span>
-            </h1>
-            <h2 className="text-lg text-neutral-600 font-medium">
-              <strong className="text-neutral-700 font-bold">Computer Engineering</strong> & <strong className="text-neutral-700 font-bold">Physics</strong> Student
-            </h2>
-            <p className="text-neutral-500 leading-relaxed">
-              I leverage my theoretical physics background to approach complex problems in <span className="text-neutral-600 font-semibold">AI</span> and <span className="text-neutral-600 font-semibold">Scientific Computing</span>.
-              Experienced in developing <span className="text-neutral-600 font-semibold">Deep Learning</span> pipelines for real-world data, using tools ranging from <span className="text-neutral-600 font-semibold">MATLAB</span>, <span className="text-neutral-600 font-semibold">Python</span> and <span className="text-neutral-600 font-semibold">PyTorch</span> to <span className="text-neutral-600 font-semibold">C</span> and <span className="text-neutral-600 font-semibold">Java</span>.
-            </p>
-            <div className="flex gap-3 pt-2">
-              <SocialLink href="https://github.com/ahmetbugraerturk" icon={<Github size={18} />} label="GitHub" />
-              <SocialLink href="https://linkedin.com/in/ahmetbugraerturk/" icon={<Linkedin size={18} />} label="LinkedIn" />
-              <SocialLink href="mailto:aerturk23@ku.edu.tr" icon={<Mail size={18} />} label="Email" />
-              <SocialLink href="/resume.pdf" icon={<FileText size={18} />} label="Resume" />
-            </div>
-          </div>
-
-          {/* RIGHT: Profile Area */}
-          <div className="shrink-0 relative">
-            <div className="w-[200px] h-[200px] md:w-[250px] md:h-[250px] bg-neutral-50 rounded-full border border-neutral-200 flex items-center justify-center relative overflow-hidden group hover:border-neutral-300 transition-colors shadow-sm">
-              <img
-                src={profileImg}
-                alt="Ahmet Buğra Ertürk"
-                className="w-full h-full object-cover"
-              />
-
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-10 px-6 max-w-4xl mx-auto border-t border-neutral-100">
-        <div className="flex items-center gap-3 mb-6">
-          <GraduationCap className="text-cyan-600" size={24} />
-          <h2 className="text-2xl font-bold text-neutral-900">Education</h2>
-        </div>
-
-        <div className="bg-neutral-50 rounded-2xl p-6 border border-neutral-200">
-          <div className="flex justify-between items-start flex-wrap gap-2">
-            <div>
-              <h3 className="text-xl font-bold text-neutral-900">Koç University</h3>
-              <p className="text-neutral-600 mt-1">B.Sc. in <span className="text-neutral-700 font-semibold">Computer Engineering</span> & <span className="text-neutral-700 font-semibold">Physics</span> (Double Major)</p>
-            </div>
-            <span className="px-3 py-1 bg-white border border-neutral-200 rounded-full text-sm text-neutral-500 font-mono">
-              Expected 2028
-            </span>
-          </div>
-          <div className="mt-4 flex flex-wrap gap-4 text-sm text-neutral-600 font-mono">
-            <span className="flex items-center gap-1"><Activity size={14} /> GPA: <span className="text-neutral-700 font-semibold">3.94</span> / 4.00</span>
-            <span className="flex items-center gap-1"><Award size={14} /> Full Merit Scholarship</span>
-          </div>
-
-          {/* --- NEW SECTION ADDED: TRACKS --- */}
-          <div className="mt-5">
-            <div className="flex items-center gap-2 mb-4">
-              <Layers size={14} className="text-neutral-400" />
-              <span className="text-xs font-semibold text-neutral-500 uppercase tracking-wide">Track Programs</span>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {[
-                "Artificial Intelligence",
-                "Computational Physics",
-                "Quantum & Photonics",
-                "Cognitive & Brain Science"
-              ].map((track, index) => (
-                <span
-                  key={index}
-                  className="px-3 py-1 bg-white border border-neutral-200 rounded-md text-sm text-neutral-700 shadow-sm hover:border-cyan-200 hover:bg-cyan-50/50 transition-colors cursor-default"
-                >
-                  {track}
-                </span>
-              ))}
-            </div>
-          </div>
-
-          <div className="mt-6 pt-6 border-t border-neutral-200">
-            <button
-              onClick={onNavigateToCoursework}
-              className="group flex items-center gap-2 px-4 py-2 bg-white border border-neutral-300 rounded-lg text-sm font-medium text-neutral-700 hover:border-cyan-500 hover:text-cyan-700 transition-all shadow-sm"
-            >
-              <Github size={16} className="text-neutral-500 group-hover:text-cyan-600" />
-              View Full Coursework
-              <ArrowUpRight size={14} className="opacity-50 group-hover:opacity-100" />
-            </button>
-            <p className="mt-2 text-xs text-neutral-400">
-              Fetched dynamically from GitHub Repository
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section id="experience" className="py-10 px-6 max-w-4xl mx-auto border-t border-neutral-100">
-        <div className="flex items-center gap-3 mb-8">
-          <Briefcase className="text-cyan-600" size={24} />
-          <h2 className="text-2xl font-bold text-neutral-900">Experience</h2>
-        </div>
-        <div className="space-y-8 border-l-2 border-neutral-100 pl-8 ml-3 relative">
-          <div className="relative">
-            <div className="absolute -left-[41px] top-1 h-5 w-5 rounded-full border-4 border-white bg-cyan-500"></div>
-            <h3 className="text-lg font-bold text-neutral-900">Undergraduate Research Assistant</h3>
-            <p className="text-cyan-700 text-sm font-medium mb-1">Koç University, IUI Lab | Feb 2025 - Present</p>
-            <p className="text-neutral-600 leading-relaxed text-sm">
-              Conducting research on <strong>cybersickness prediction</strong> using EEG and Deep Learning under the supervision of <strong>Prof. Metin Sezgin</strong>.
-            </p>
-            <ul className="mt-3 space-y-1.5 text-sm text-neutral-500 list-disc list-inside">
-              <li> Developing models in <strong>PyTorch</strong> and preprocessing data via <strong>MATLAB/Python</strong>, utilizing <strong>Linux-based HPC clusters</strong> for CUDA-accelerated training. </li>
-              <li> Designed a <strong>multimodal experimental setup</strong> integrating EEG, GSR, and biosensors for VR data acquisition. </li>
-              <li> Lead author of the manuscript: <i>"A Systematic Survey on Experimental Designs for Cybersickness"</i> (in preparation). </li>
-              <li> Acknowledged in <strong>IEEE SIU 2025</strong> for contributions to data processing in the paper <a href='https://doi.org/10.1109/SIU66497.2025.11112301' target="_blank" rel="noopener noreferrer" className="text-cyan-700 hover:text-cyan-900 hover:underline transition-colors cursor-pointer"> <i>"A Convolutional Transformer Model for EEG-Driven Cybersickness Detection"</i> </a>. </li>
-            </ul>
-          </div>
-          <div className="relative">
-            <div className="absolute -left-[41px] top-1 h-5 w-5 rounded-full border-4 border-white bg-neutral-300"></div>
-            <h3 className="text-lg font-bold text-neutral-900">Undergraduate Teaching Assistant</h3>
-            <p className="text-cyan-700 text-sm font-medium mb-1">Koç University, College of Engineering | Feb 2025 - June 2025</p>
-            <p className="text-neutral-600 leading-relaxed text-sm">
-              Assisted COMP 100 (Intro to CS). Managed labs, review sessions, and helped students with Python assignments.
-            </p>
-          </div>
-          <div className="relative">
-            <div className="absolute -left-[41px] top-1 h-5 w-5 rounded-full border-4 border-white bg-neutral-300"></div>
-            <h3 className="text-lg font-bold text-neutral-900">Intern</h3>
-            <p className="text-cyan-700 text-sm font-medium mb-1">Intertech | May 2025</p>
-            <p className="text-neutral-600 leading-relaxed text-sm">
-              Completed a 3-week technical training program covering Generative AI, Agile methodologies, and Cybersecurity.
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="py-10 px-6 max-w-4xl mx-auto border-t border-neutral-100">
-        <div className="flex items-center gap-3 mb-6">
-          <Award className="text-cyan-600" size={24} />
-          <h2 className="text-2xl font-bold text-neutral-900">Student Engagement</h2>
-        </div>
-        <div className="grid gap-4">
-          <EngagementCard title="Academic Committee Leader" place="Koç University ACM Student Chapter" desc="Leading the chapter’s academic initiatives and managing relations with guest researchers for events." />
-          <EngagementCard title="Assistant" place="Koç University Student Interest Group in Neurology" desc="Coordinated communication for Neuroscience Festival." />
-          <EngagementCard title="FRC Team Mentor & Alumni Captain" place="Tekno NFL" desc="Mentoring the team on engineering design cycles; previously led the team to the Rookie Inspiration Award (2020) as Captain." />
-        </div>
-      </section>
-
-      {/* --- SKILLS (NEW CV FORMAT) --- */}
-      <section className="py-10 px-6 max-w-4xl mx-auto border-t border-neutral-100">
-        <div className="flex items-center gap-3 mb-6">
-          <Terminal className="text-cyan-600" size={24} />
-          <h2 className="text-2xl font-bold text-neutral-900">Skills</h2>
-        </div>
-
-        <div className="bg-neutral-50 rounded-2xl p-6 border border-neutral-200 text-sm leading-relaxed">
-          <div className="space-y-4">
-
-            {/* Programming */}
-            <div className="grid grid-cols-1 md:grid-cols-[160px_1fr] gap-1 md:gap-4">
-              <strong className="font-semibold text-neutral-900">Programming:</strong>
-              <span className="text-neutral-700">
-                Python, Java, C, MATLAB, Dart (Flutter), Git, Bash/Shell, HPC (Linux Clusters/Slurm), Qiskit/Cirq
-              </span>
-            </div>
-
-            {/* AI & Data Science */}
-            <div className="grid grid-cols-1 md:grid-cols-[160px_1fr] gap-1 md:gap-4 border-t border-neutral-200 pt-3 md:border-none md:pt-0">
-              <strong className="font-semibold text-neutral-900">AI & Data Science:</strong>
-              <span className="text-neutral-700">
-                PyTorch (CUDA), Deep Learning, Data Preprocessing, Pandas/NumPy
-              </span>
-            </div>
-
-            {/* Physics Core */}
-            <div className="grid grid-cols-1 md:grid-cols-[160px_1fr] gap-1 md:gap-4 border-t border-neutral-200 pt-3 md:border-none md:pt-0">
-              <strong className="font-semibold text-neutral-900">Physics Core:</strong>
-              <span className="text-neutral-700">
-                Wave Mechanics, Electromagnetism, Quantum Computing
-              </span>
-            </div>
-
-            {/* Research */}
-            <div className="grid grid-cols-1 md:grid-cols-[160px_1fr] gap-1 md:gap-4 border-t border-neutral-200 pt-3 md:border-none md:pt-0">
-              <strong className="font-semibold text-neutral-900">Research:</strong>
-              <span className="text-neutral-700">
-                Experimental Design, Academic Writing, Statistical Error Analysis, Problem Solving, LaTeX
-              </span>
-            </div>
-
-            {/* Languages */}
-            <div className="grid grid-cols-1 md:grid-cols-[160px_1fr] gap-1 md:gap-4 border-t border-neutral-200 pt-3 md:border-none md:pt-0">
-              <strong className="font-semibold text-neutral-900">Languages:</strong>
-              <span className="text-neutral-700">
-                English (Full Professional Proficiency), Turkish (Native)
-              </span>
-            </div>
-
-          </div>
-        </div>
-      </section>
-
-      {/* --- SELECTED PROJECTS --- */}
-      {/* <section id="projects" className="py-16 px-6 max-w-4xl mx-auto border-t border-neutral-100">
-        <div className="flex items-end justify-between mb-8">
-          <div>
-            <h2 className="text-2xl font-bold text-neutral-900 mb-1">Selected Projects</h2>
-            <p className="text-neutral-500 text-sm">Highlights from research and engineering.</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[250px]">
-          
-          <div className="md:col-span-2 row-span-1 bg-neutral-50 rounded-2xl p-6 border border-neutral-200 hover:border-neutral-300 transition-all group relative overflow-hidden">
-            <div className="absolute top-4 right-4 bg-white text-purple-600 px-2 py-1 rounded-md text-[10px] font-bold border border-purple-100 uppercase tracking-wider">
-              IEEE SIU 2025
-            </div>
-            <div className="h-full flex flex-col justify-end relative z-10">
-              <h3 className="text-xl font-bold text-neutral-900 mb-2">EEG-Driven Cybersickness Detection</h3>
-              <p className="text-neutral-600 text-sm mb-4 max-w-sm">
-                Acknowledged in the paper <i>"A Convolutional Transformer Model for EEG-Driven Cybersickness Detection in VR Experience"</i> for contributions to data processing.
-              </p>
-              <div className="flex gap-2">
-                <TechTag name="Transformer" />
-                <TechTag name="CNN" />
-                <TechTag name="VR" />
-              </div>
-            </div>
-            <div className="absolute top-0 right-0 w-40 h-40 bg-purple-200/40 blur-[60px] -translate-y-1/2 translate-x-1/2"></div>
-          </div>
-
-          <div className="bg-neutral-50 rounded-2xl p-6 border border-neutral-200 hover:border-neutral-300 transition-all flex flex-col justify-between group relative overflow-hidden">
-            <div className="self-end bg-white text-cyan-600 px-2 py-1 rounded-md text-[10px] font-bold border border-cyan-100 uppercase tracking-wider">
-              In Prep
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-neutral-900 mb-2">Systematic Survey</h3>
-              <p className="text-neutral-600 text-xs">
-                Lead author of a manuscript synthesizing multimodal biosensing and VR immersion setups.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2 mt-4">
-              <TechTag name="Academic Writing" />
-              <TechTag name="HCI" />
-            </div>
-          </div>
-
-          <div className="bg-neutral-50 rounded-2xl p-6 border border-neutral-200 hover:border-neutral-300 transition-all flex flex-col justify-between group relative overflow-hidden">
-             <div className="self-end bg-white text-green-600 px-2 py-1 rounded-md text-[10px] font-bold border border-green-100 uppercase tracking-wider">
-              Robotics
-            </div>
-            <div>
-              <h3 className="text-lg font-bold text-neutral-900 mb-2">Tekno NFL Robot</h3>
-              <p className="text-neutral-600 text-xs">
-                Mentoring engineering design cycles. Rookie Inspiration Award (2020) alumni captain.
-              </p>
-            </div>
-            <div className="flex flex-wrap gap-2 mt-4">
-              <TechTag name="Engineering" />
-              <TechTag name="Leadership" />
-            </div>
-          </div>
-
-          <div className="md:col-span-2 bg-neutral-50 rounded-2xl p-6 border border-neutral-200 hover:border-neutral-300 transition-all flex flex-col justify-center relative overflow-hidden">
-             <div className="absolute top-4 right-4 bg-white text-blue-600 px-2 py-1 rounded-md text-[10px] font-bold border border-blue-100 uppercase tracking-wider">
-              Physics
-            </div>
-            <div className="relative z-10">
-              <h3 className="text-xl font-bold text-neutral-900 mb-2">Scientific Computing</h3>
-              <p className="text-neutral-600 text-sm mb-4 max-w-md">
-                Combining Quantum Computing (Qiskit/Cirq) with HPC environments. Working on wave mechanics and electromagnetism simulations.
-              </p>
-              <div className="flex gap-2">
-                <TechTag name="Qiskit" />
-                <TechTag name="Cirq" />
-                <TechTag name="HPC" />
-              </div>
-            </div>
-            <div className="absolute bottom-0 right-0 w-40 h-40 bg-blue-200/40 blur-[60px] translate-y-1/3 translate-x-1/3"></div>
-          </div>
-
-        </div>
-      </section> */}
-
-      {/* --- FOOTER (CONTACT) --- */}
-      <footer id="contact" className="py-12 border-t border-neutral-200 bg-neutral-50">
-        <div className="max-w-4xl mx-auto px-6 text-center">
-          <h2 className="text-2xl font-bold text-neutral-900 mb-6">Get in Touch</h2>
-          <div className="flex justify-center gap-6 mb-8">
-            <SocialLink href="mailto:aerturk23@ku.edu.tr" icon={<Mail size={24} />} label="Email" />
-            <SocialLink href="https://linkedin.com/in/ahmetbugraerturk/" icon={<Linkedin size={24} />} label="LinkedIn" />
-            <SocialLink href="https://github.com/ahmetbugraerturk" icon={<Github size={24} />} label="GitHub" />
-          </div>
-          <p className="text-neutral-400 text-xs">
-            &copy; 2026 Ahmet Buğra Ertürk. Built with React & Physics.
-          </p>
-        </div>
-      </footer>
-    </>
-  );
-};
-
-// --- 2. COURSEWORK VIEW ---
-const CourseworkView = ({ onBack }) => {
+// ─── COURSEWORK MODAL ────────────────────────────────────────────────────────
+const CourseworkModal = ({ onClose }) => {
   const [content, setContent] = useState('');
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [error,   setError]   = useState(false);
 
   useEffect(() => {
-    const repoUrl = "https://raw.githubusercontent.com/ahmetbugraerturk/Coursework/main/README.md";
-
-    fetch(repoUrl)
-      .then(response => {
-        if (!response.ok) throw new Error("Failed to fetch");
-        return response.text();
-      })
+    fetch('https://raw.githubusercontent.com/ahmetbugraerturk/Coursework/main/README.md')
+      .then(r => { if (!r.ok) throw new Error(); return r.text(); })
       .then(text => {
-        // --- FİLTRELEME MANTIĞI ---
-        let processedContent = text;
-
-        const coursesHeaderRegex = /#{1,6}\s+Courses/i;
-        const startMatch = text.match(coursesHeaderRegex);
-
-        if (startMatch) {
-          processedContent = text.substring(startMatch.index);
-          const headerLength = startMatch[0].length;
-          const contentAfterHeader = processedContent.substring(headerLength);
-          const endMatch = contentAfterHeader.match(/\n-{3,}/);
-
-          if (endMatch) {
-            processedContent = processedContent.substring(0, headerLength + endMatch.index);
-          }
+        let p = text;
+        const m = text.match(/#{1,6}\s+Courses/i);
+        if (m) {
+          p = text.substring(m.index);
+          const after = p.substring(m[0].length);
+          const end = after.match(/\n-{3,}/);
+          if (end) p = p.substring(0, m[0].length + end.index);
         }
-
-        setContent(processedContent);
+        setContent(p);
         setLoading(false);
       })
-      .catch(err => {
-        console.error(err);
-        setError(true);
-        setLoading(false);
-      });
+      .catch(() => { setError(true); setLoading(false); });
   }, []);
 
+  useEffect(() => {
+    const onKey = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   return (
-    <div className="min-h-screen bg-neutral-50">
-      <div className="bg-white border-b border-neutral-200 sticky top-0 z-50">
-        <div className="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
-          <button
-            onClick={onBack}
-            className="flex items-center gap-2 text-sm font-medium text-neutral-600 hover:text-black transition-colors"
-          >
-            <ArrowLeft size={16} /> Back to CV
-          </button>
-          <div className="font-mono text-xs text-neutral-400">
-            <a href="https://github.com/ahmetbugraerturk/Coursework" target="_blank" rel="noopener noreferrer">repo: ahmetbugraerturk/Coursework</a>
-          </div>
+    <div className="fixed inset-0 z-[300] flex flex-col" style={{ background: C.sky }}>
+      {/* Header */}
+      <div className="coursework-header" style={{ background: C.dark, borderBottom: `4px solid ${C.gold}`, padding:'12px 24px', display:'flex', alignItems:'center', justifyContent:'space-between', gap:12 }}>
+        <div style={{ fontFamily:PX, fontSize:'clamp(7px, 2.2vw, 9px)', color:C.gold, textShadow:'2px 2px 0 #000' }}>
+          ★ COURSEWORK ★
         </div>
+        <button onClick={onClose} style={{ fontFamily:PX, fontSize:'7px', color:'#fff', background:C.red, border:`2px solid ${C.brown}`, padding:'6px 10px', boxShadow:'3px 3px 0 0 #000', cursor:'pointer', flexShrink:0 }}>
+          × CLOSE
+        </button>
       </div>
-
-      <div className="max-w-4xl mx-auto px-6 py-12">
-        <div className="bg-white rounded-2xl p-8 md:p-12 border border-neutral-200 shadow-sm min-h-[500px]">
-
-          {loading && (
-            <div className="flex flex-col items-center justify-center h-64 text-neutral-400">
-              <Loader2 size={32} className="animate-spin mb-4 text-cyan-500" />
-              <p>Fetching data from GitHub...</p>
-            </div>
-          )}
-
-          {error && (
-            <div className="flex flex-col items-center justify-center h-64 text-red-500">
-              <FileText size={32} className="mb-4" />
-              <p>Could not load README.md.</p>
-              <a href="https://github.com/ahmetbugraerturk/Coursework" target="_blank" rel="noreferrer" className="mt-4 px-4 py-2 bg-neutral-100 rounded text-neutral-700 text-sm hover:bg-neutral-200">
-                Open in GitHub
-              </a>
-            </div>
-          )}
-
-          {!loading && !error && (
-            <div className="prose prose-neutral max-w-none">
-              <ReactMarkdown
-                remarkPlugins={[remarkGfm]}
-                rehypePlugins={[rehypeRaw]}
-                components={{
-                  table: ({ node, ...props }) => (
-                    <div className="overflow-x-auto my-8 border border-neutral-200 rounded-lg shadow-sm">
-                      <table className="w-full text-sm text-left border-collapse" {...props} />
-                    </div>
-                  ),
-                  thead: ({ node, ...props }) => (
-                    <thead className="bg-neutral-50 border-b border-neutral-200 text-neutral-900 font-semibold uppercase tracking-wider text-xs" {...props} />
-                  ),
-                  tbody: ({ node, ...props }) => <tbody className="bg-white divide-y divide-neutral-100" {...props} />,
-                  tr: ({ node, ...props }) => <tr className="hover:bg-neutral-50/50 transition-colors" {...props} />,
-                  th: ({ node, ...props }) => <th className="px-6 py-4 whitespace-nowrap" {...props} />,
-                  td: ({ node, ...props }) => <td className="px-6 py-4 text-neutral-600 whitespace-nowrap align-top" {...props} />,
-
-                  h1: ({ node, ...props }) => <h1 className="text-3xl font-bold text-neutral-900 mb-6 pb-4 border-b border-neutral-100" {...props} />,
-                  h2: ({ node, ...props }) => <h2 className="text-2xl font-bold text-neutral-900 mt-2 mb-6 flex items-center gap-2" {...props} />,
-                  a: ({ node, ...props }) => <a className="text-cyan-600 hover:text-cyan-800 hover:underline font-medium transition-colors" {...props} />,
-                }}
-              >
-                {content}
-              </ReactMarkdown>
-            </div>
-          )}
-        </div>
+      <div className="coursework-body" style={{ flex:1, overflowY:'auto', padding:'24px 32px', maxWidth:900, margin:'0 auto', width:'100%' }}>
+        {loading && <div style={{ fontFamily:VT, fontSize:'22px', color:C.white }}>
+          LOADING FROM GITHUB... <span style={{ animation:'cursor-blink 1s step-end infinite' }}>█</span>
+        </div>}
+        {error && <div style={{ fontFamily:PX, fontSize:'8px', color:C.red }}>ERROR: COULD NOT FETCH DATA</div>}
+        {!loading && !error && (
+          <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]} components={{
+            h1: (p) => <h1 style={{ fontFamily:PX, fontSize:'11px', color:C.gold, marginBottom:20, textShadow:'2px 2px 0 #000', lineHeight:2.5 }}>{p.children}</h1>,
+            h2: (p) => <h2 style={{ fontFamily:PX, fontSize:'8px', color:C.white, margin:'20px 0 12px', lineHeight:2.5 }}>{p.children}</h2>,
+            p:  (p) => <p  style={{ fontFamily:VT, fontSize:'20px', color:C.white, lineHeight:1.5, marginBottom:10 }}>{p.children}</p>,
+            a:  (p) => <a  href={p.href} target="_blank" rel="noopener noreferrer" style={{ fontFamily:VT, fontSize:'20px', color:C.gold }}>{p.children}</a>,
+            table: (p) => (
+              <div style={{ overflowX:'auto', marginBottom:20, border:`3px solid ${C.gold}`, boxShadow:'4px 4px 0 #000' }}>
+                <table style={{ width:'100%', borderCollapse:'collapse' }}>{p.children}</table>
+              </div>
+            ),
+            thead: (p) => <thead style={{ background:C.dark, borderBottom:`3px solid ${C.gold}` }}>{p.children}</thead>,
+            tr:    (p) => <tr    style={{ borderBottom:`1px solid rgba(248,195,0,0.2)` }}>{p.children}</tr>,
+            th:    (p) => <th    style={{ fontFamily:PX, fontSize:'6px', color:C.gold, padding:'10px 16px', textAlign:'left', letterSpacing:'0.08em' }}>{p.children}</th>,
+            td:    (p) => <td    style={{ fontFamily:VT, fontSize:'19px', color:C.white, padding:'8px 16px', verticalAlign:'top' }}>{p.children}</td>,
+          }}>
+            {content}
+          </ReactMarkdown>
+        )}
       </div>
     </div>
   );
 };
 
-// --- HELPER COMPONENTS ---
-const SocialLink = ({ href, icon, label }) => (
-  <a href={href} target="_blank" rel="noopener noreferrer" className="p-2 bg-white border border-neutral-200 rounded-full text-neutral-500 hover:text-black hover:border-neutral-400 hover:bg-neutral-50 transition-all shadow-sm">
-    {icon}
+// ─── BOX (Mario dialogue box style) ─────────────────────────────────────────
+const Box = ({ children, style, className = '' }) => (
+  <div className={`mario-box ${className}`} style={{
+    position: 'relative', zIndex: 2,   // sits above background clouds (zIndex:1)
+    background: 'rgba(0,0,80,0.92)',
+    border: `4px solid ${C.gold}`,
+    boxShadow: '5px 5px 0 0 #000, inset 0 0 0 2px #000022',
+    padding: '20px',
+    ...style,
+  }}>
+    {children}
+  </div>
+);
+
+// ─── SECTION HEADER ──────────────────────────────────────────────────────────
+const SHead = ({ icon = '★', label }) => (
+  <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:14 }}>
+    <span style={{ fontFamily:PX, fontSize:'10px', color:C.gold, textShadow:'1px 1px 0 #000' }}>{icon}</span>
+    <span style={{ fontFamily:PX, fontSize:'8.5px', color:C.white, textShadow:'1px 1px 0 #000', letterSpacing:'0.06em' }}>{label}</span>
+    <div style={{ flex:1, height:2, background:C.gold, opacity:0.3 }} />
+  </div>
+);
+
+// ─── SOCIAL LINK ─────────────────────────────────────────────────────────────
+const SLink = ({ href, icon, label }) => (
+  <a href={href} target="_blank" rel="noopener noreferrer"
+    style={{ display:'flex', alignItems:'center', gap:6, padding:'4px 10px', fontFamily:VT, fontSize:'18px', color:'#ddd', background:'rgba(0,0,0,0.4)', border:`2px solid rgba(248,195,0,0.3)`, boxShadow:'2px 2px 0 #000', textDecoration:'none', transition:'all 0.1s' }}
+    onMouseEnter={e => { e.currentTarget.style.borderColor = C.gold; e.currentTarget.style.color = C.gold; }}
+    onMouseLeave={e => { e.currentTarget.style.borderColor = 'rgba(248,195,0,0.3)'; e.currentTarget.style.color = '#ddd'; }}
+  >
+    {icon} {label}
   </a>
 );
 
-const EngagementCard = ({ title, place, desc }) => (
-  <div className="flex items-start gap-4 p-4 bg-white border border-neutral-100 rounded-xl hover:border-neutral-200 transition-colors">
-    <div className="mt-1 min-w-[6px] h-[6px] rounded-full bg-cyan-500"></div>
+// ─── EXPERIENCE DATA (CV primary source) ─────────────────────────────────────
+const EXPERIENCE_ITEMS = [
+  {
+    id: 'bilgem',
+    role: 'Undergraduate Researcher',
+    org: 'TÜBİTAK BİLGEM, Quantum Technologies Lab',
+    location: 'Gebze, Türkiye',
+    period: 'Oct 2026–Present',
+    active: true,
+    bullets: [
+      'Working on heralded single-photon sources based on SPDC using a Thorlabs SPDC810N.',
+      'Proposing an experimental collision-model entanglement protocol (with QuEST Group) using heralded single photons encoded in four paths and polarization.',
+    ],
+  },
+  {
+    id: 'quest',
+    role: 'Undergraduate Researcher',
+    org: 'Koç University, QuEST Group',
+    location: 'Istanbul, Türkiye',
+    period: 'Oct 2026–Present',
+    active: true,
+    bullets: [
+      'Working on genuine multipartite entanglement via collision models in multi-qubit quantum networks with ancilla interaction types (advised by Prof. Özgür E. Müstecaplıoğlu & Dr. Elif Yunt).',
+      'Writing QuTiP and custom GPU-accelerated numerical simulations.',
+    ],
+  },
+  {
+    id: 'iui',
+    role: 'Undergraduate Researcher',
+    org: 'Koç University, IUI Lab',
+    location: 'Istanbul, Türkiye',
+    period: 'Feb 2025–Oct 2026',
+    active: false,
+    bullets: [
+      'Conducted research on cybersickness prediction using EEG and deep learning under Prof. Metin Sezgin.',
+      'Preprocessed EEG data in MATLAB/Python and designed PyTorch computer vision models on Linux Slurm HPC clusters.',
+      'Coordinated a 50-participant multimodal (EEG/ECG/GSR) study to establish an open benchmark.',
+      <>
+        Lead author of a survey on cybersickness experimental designs (in proofreading); acknowledged for data processing and model training in an{' '}
+        <a
+          href="https://doi.org/10.1109/SIU66497.2025.11112301"
+          target="_blank"
+          rel="noopener noreferrer"
+          style={{
+            color: C.gold,
+            textDecoration: 'underline',
+            textUnderlineOffset: '3px',
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: 4,
+          }}
+        >
+          IEEE SIU 2025 paper <ExternalLink size={12} />
+        </a>.
+      </>,
+    ],
+  },
+  {
+    id: 'turknet',
+    role: 'Product Manager Intern',
+    org: 'TurkNet, NOC Tools',
+    location: 'Istanbul, Türkiye',
+    period: 'Aug–Oct 2026',
+    active: false,
+    bullets: [
+      'Worked on NOC fault-management tooling: IP inventory extraction, alarm integration, and SNMP / REST / SOAP querying analysis.',
+    ],
+  },
+  {
+    id: 'beko',
+    role: 'Software Engineering Intern',
+    org: 'Beko, R&D',
+    location: 'Ankara, Türkiye',
+    period: 'Jul 2026',
+    active: false,
+    bullets: [
+      'Designed and deployed a self-hosted TTS engine on AWS and Docker to replace Amazon Polly, targeting 21 languages and 24/7 uptime.',
+    ],
+  },
+  {
+    id: 'ta',
+    role: 'Undergraduate Teaching Assistant',
+    org: 'Koç University, College of Engineering',
+    location: 'Istanbul, Türkiye',
+    period: 'Jan–Jun 2025',
+    active: false,
+    bullets: [
+      'Assisted COMP 100 (Introduction to Computer Science) labs and practical review sessions.',
+    ],
+  },
+];
+
+// ─── INTERACTIVE EXPERIENCE TIMELINE ─────────────────────────────────────────
+const ExperienceTimeline = ({ className = '' }) => {
+  const [openIds, setOpenIds] = useState(() => new Set(['bilgem', 'quest']));
+  const allOpen = openIds.size === EXPERIENCE_ITEMS.length;
+
+  const toggle = (id) => {
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleAll = () => {
+    if (allOpen) setOpenIds(new Set());
+    else setOpenIds(new Set(EXPERIENCE_ITEMS.map((item) => item.id)));
+  };
+
+  return (
+    <Box className={className}>
+      <div style={{ display:'flex', alignItems:'center', gap:8, marginBottom:14 }}>
+        <span style={{ fontFamily:PX, fontSize:'10px', color:C.gold, textShadow:'1px 1px 0 #000' }}>▶</span>
+        <span style={{ fontFamily:PX, fontSize:'8.5px', color:C.white, textShadow:'1px 1px 0 #000', letterSpacing:'0.06em' }}>EXPERIENCE</span>
+        <div style={{ flex:1, height:2, background:C.gold, opacity:0.3 }} />
+        <button
+          type="button"
+          onClick={toggleAll}
+          style={{
+            fontFamily:PX, fontSize:'6.5px', color:C.gold,
+            background:'rgba(0,0,0,0.45)', border:'1px solid rgba(248,195,0,0.45)',
+            padding:'5px 8px', cursor:'pointer', boxShadow:'2px 2px 0 #000',
+            whiteSpace:'nowrap',
+          }}
+        >
+          {allOpen ? '− COLLAPSE' : '+ EXPAND ALL'}
+        </button>
+      </div>
+
+      <div style={{ position:'relative', paddingLeft:22 }}>
+        {/* Vertical timeline rail */}
+        <div style={{
+          position:'absolute', left:5, top:10, bottom:14, width:2,
+          background:'rgba(248,195,0,0.35)',
+        }} />
+
+        {EXPERIENCE_ITEMS.map((item, idx) => {
+          const isOpen = openIds.has(item.id);
+          const isLast = idx === EXPERIENCE_ITEMS.length - 1;
+          return (
+            <div key={item.id} style={{ position:'relative', marginBottom: isLast ? 0 : 12 }}>
+              {/* Timeline stage node */}
+              <div style={{
+                position:'absolute', left:-22, top:8, width:12, height:12,
+                background: item.active ? C.green : isOpen ? C.gold : '#000044',
+                border:`2px solid ${item.active ? '#aaffcc' : C.gold}`,
+                boxShadow: item.active
+                  ? '0 0 8px rgba(56,183,100,0.85), 2px 2px 0 #000'
+                  : '2px 2px 0 #000',
+                transition:'background 0.12s',
+              }} />
+
+              <button
+                type="button"
+                onClick={() => toggle(item.id)}
+                aria-expanded={isOpen}
+                style={{
+                  width:'100%', textAlign:'left', cursor:'pointer',
+                  background: isOpen ? 'rgba(0,0,0,0.35)' : 'rgba(0,0,0,0.18)',
+                  border:`2px solid ${isOpen ? 'rgba(248,195,0,0.55)' : 'rgba(248,195,0,0.18)'}`,
+                  padding:'8px 10px',
+                  boxShadow: isOpen ? '3px 3px 0 #000' : 'none',
+                  transition:'border-color 0.12s, background 0.12s',
+                }}
+              >
+                <div style={{ display:'flex', justifyContent:'space-between', alignItems:'flex-start', gap:8, flexWrap:'wrap' }}>
+                  <div style={{ display:'flex', alignItems:'center', gap:6, flexWrap:'wrap' }}>
+                    <span style={{ fontFamily:PX, fontSize:'7.5px', color:C.white, textShadow:'1px 1px 0 #000', lineHeight:1.7 }}>
+                      {item.role}
+                    </span>
+                    {item.active && (
+                      <span style={{
+                        fontFamily:PX, fontSize:'5.5px', color:'#002210', background:C.green,
+                        padding:'2px 5px', border:'1px solid #000',
+                      }}>NOW</span>
+                    )}
+                  </div>
+                  <div style={{ display:'flex', alignItems:'center', gap:8, marginLeft:'auto' }}>
+                    <span style={{ fontFamily:VT, fontSize:'17px', color:C.gold, whiteSpace:'nowrap' }}>{item.period}</span>
+                    <span style={{ fontFamily:PX, fontSize:'7px', color: isOpen ? C.gold : '#88a' }}>
+                      {isOpen ? '▼' : '▶'}
+                    </span>
+                  </div>
+                </div>
+                <div style={{ fontFamily:VT, fontSize:'17px', color:C.green, lineHeight:1.2, marginTop:2 }}>
+                  {item.org} <span style={{ color:'#779', fontSize:'15px' }}>· {item.location}</span>
+                </div>
+              </button>
+
+              {isOpen && (
+                <ul style={{
+                  listStyle:'none', margin:'6px 0 2px', padding:'8px 10px 6px 12px',
+                  background:'rgba(0,0,30,0.45)',
+                  borderLeft:`3px solid ${item.active ? C.green : C.gold}`,
+                }}>
+                  {item.bullets.map((b, i) => (
+                    <li key={i} style={{
+                      display:'flex', alignItems:'flex-start', gap:8,
+                      fontFamily:VT, fontSize:'18px', color:'#ccd', lineHeight:1.35,
+                      marginBottom: i === item.bullets.length - 1 ? 0 : 5,
+                    }}>
+                      <span style={{ color: item.active ? C.green : C.gold, fontSize:'12px', marginTop:3, flexShrink:0 }}>▪</span>
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </Box>
+  );
+};
+
+// ─── PROJECT ITEM ────────────────────────────────────────────────────────────
+const ProjItem = ({ name, tags, href, bullets }) => (
+  <div style={{ marginBottom:16 }}>
+    <div style={{ display:'flex', alignItems:'center', gap:8, flexWrap:'wrap', marginBottom:4 }}>
+      <a href={href} target="_blank" rel="noopener noreferrer"
+        style={{ display:'flex', alignItems:'center', gap:5, fontFamily:PX, fontSize:'7.5px', color:C.green, textShadow:'1px 1px 0 #000', textDecoration:'none', lineHeight:1.6 }}
+        onMouseEnter={e => e.currentTarget.style.color = '#fff'}
+        onMouseLeave={e => e.currentTarget.style.color = C.green}
+      >
+        {name} <ExternalLink size={11} />
+      </a>
+      <span style={{ fontFamily:VT, fontSize:'16px', color:'#889' }}>{tags}</span>
+    </div>
+    <ul style={{ listStyle:'none', margin:0, padding:0 }}>
+      {bullets.map((b, i) => (
+        <li key={i} style={{
+          display:'flex', alignItems:'flex-start', gap:8,
+          fontFamily:VT, fontSize:'18px', color:'#aac', lineHeight:1.35,
+          marginBottom: i === bullets.length - 1 ? 0 : 4,
+        }}>
+          <span style={{ color:C.gold, fontSize:'12px', marginTop:3, flexShrink:0 }}>▪</span>
+          <span>{b}</span>
+        </li>
+      ))}
+    </ul>
+  </div>
+);
+
+// ─── ENGAGEMENT ITEM ─────────────────────────────────────────────────────────
+const EngItem = ({ role, org, period, desc }) => (
+  <div style={{ marginBottom:14 }}>
+    <div style={{ display:'flex', justifyContent:'space-between', flexWrap:'wrap', gap:'2px 8px' }}>
+      <span style={{ fontFamily:VT, fontSize:'19px', color:C.white }}>■ {role}</span>
+      <span style={{ fontFamily:VT, fontSize:'16px', color:C.gold, whiteSpace:'nowrap' }}>{period}</span>
+    </div>
+    <div style={{ fontFamily:VT, fontSize:'17px', color:C.green, paddingLeft:16 }}>{org}</div>
+    {desc && <div style={{ fontFamily:VT, fontSize:'17px', color:'#aac', paddingLeft:16, lineHeight:1.35, marginTop:2 }}>{desc}</div>}
+  </div>
+);
+
+// ─── SKILL GROUP ─────────────────────────────────────────────────────────────
+const SkillGroup = ({ label, items }) => (
+  <div style={{ marginBottom:12 }}>
+    <div style={{ fontFamily:PX, fontSize:'6.5px', color:C.gold, letterSpacing:'0.08em', marginBottom:6, opacity:0.95 }}>
+      {label}
+    </div>
     <div>
-      <h4 className="font-bold text-neutral-900 text-sm">{title} <span className="font-normal text-neutral-400">| {place}</span></h4>
-      <p className="text-neutral-600 text-sm mt-1">{desc}</p>
+      {items.map((s) => <Chip key={s} label={s} />)}
     </div>
   </div>
 );
 
-const TechTag = ({ name }) => (
-  <span className="px-2 py-1 rounded bg-white text-neutral-600 text-[10px] font-bold uppercase tracking-wide border border-neutral-200">
-    {name}
+// ─── SKILL CHIP ──────────────────────────────────────────────────────────────
+const Chip = ({ label }) => (
+  <span style={{ display:'inline-block', fontFamily:VT, fontSize:'17px', color:'#ccc', background:'rgba(0,0,0,0.5)', border:`2px solid rgba(248,195,0,0.25)`, padding:'2px 8px', marginRight:6, marginBottom:6, boxShadow:'2px 2px 0 #000' }}>
+    {label}
   </span>
 );
+
+// ─── SIDE DECORATIONS ────────────────────────────────────────────────────────
+const CloudSVG = ({ w = 80 }) => {
+  const h = Math.round(w * 0.55);
+  return (
+    <svg viewBox="0 0 80 44" width={w} height={h} shapeRendering="crispEdges" style={{ imageRendering:'pixelated', display:'block' }}>
+      <rect x="16" y="28" width="48" height="16" fill="white" />
+      <rect x="8"  y="32" width="64" height="12" fill="white" />
+      <rect x="24" y="16" width="16" height="16" fill="white" />
+      <rect x="16" y="20" width="32" height="12" fill="white" />
+      <rect x="48" y="20" width="16" height="16" fill="white" />
+      <rect x="40" y="16" width="24" height="12" fill="white" />
+    </svg>
+  );
+};
+const CoinImg = () => (
+  <img src="/mario-assets/coin.gif" width="20" height="28" draggable={false}
+    style={{ imageRendering:'pixelated', display:'block' }}/>
+);
+
+// ─── BACKGROUND CLOUDS (behind personal info boxes, zIndex 1 < Box zIndex 2) ─
+const BackgroundClouds = () => (
+  <div style={{ position:'fixed', inset:0, zIndex:1, pointerEvents:'none', overflow:'hidden' }}>
+    <style>{`
+      @keyframes bg-float-a{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+      @keyframes bg-float-b{0%,100%{transform:translateY(-6px)}50%{transform:translateY(6px)}}
+      @media(max-width:900px){.bg-cloud{display:none!important}}
+    `}</style>
+    {[
+      { left:'6%',   top:'12%', w:150, op:0.32, anim:'bg-float-a 7s ease-in-out infinite'           },
+      { left:'18%',  top:'38%', w:120, op:0.22, anim:'bg-float-b 9s ease-in-out 1s infinite'        },
+      { left:'28%',  top:'62%', w:100, op:0.18, anim:'bg-float-a 11s ease-in-out 2s infinite'       },
+      { left:'48%',  top:'18%', w:130, op:0.20, anim:'bg-float-b 8s ease-in-out 0.5s infinite'      },
+      { left:'52%',  top:'50%', w:110, op:0.16, anim:'bg-float-a 10s ease-in-out 3s infinite'       },
+      { right:'6%',  top:'10%', w:140, op:0.30, anim:'bg-float-b 6.5s ease-in-out infinite'         },
+      { right:'14%', top:'35%', w:115, op:0.20, anim:'bg-float-a 9.5s ease-in-out 1.5s infinite'   },
+      { right:'22%', top:'65%', w:95,  op:0.16, anim:'bg-float-b 12s ease-in-out 2.5s infinite'    },
+    ].map(({ left, right, top, w, op, anim }, i) => (
+      <div key={i} className="bg-cloud"
+        style={{ position:'absolute', left, right, top, opacity:op, animation:anim }}>
+        <CloudSVG w={w}/>
+      </div>
+    ))}
+  </div>
+);
+
+// ─── SIDE DECORATIONS (narrow columns, mostly clouds + single coin accent) ───
+const SideDecos = () => (
+  <>
+    <style>{`
+      @keyframes sd-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+      @keyframes sd-cloud{from{transform:translateX(0)}to{transform:translateX(-5px)}}
+      @media(max-width:1240px){.side-deco{display:none!important}}
+    `}</style>
+
+    {/* LEFT SIDE — 4 clouds, 1 coin accent */}
+    <div className="side-deco" style={{ position:'fixed', left:16, top:60, zIndex:5, pointerEvents:'none', display:'flex', flexDirection:'column', gap:32 }}>
+      <div style={{ animation:'sd-cloud 4s ease-in-out infinite alternate' }}><CloudSVG w={88}/></div>
+      <div style={{ marginLeft:12, animation:'sd-cloud 6s ease-in-out 1s infinite alternate' }}><CloudSVG w={70}/></div>
+      <div style={{ animation:'sd-cloud 5s ease-in-out 2s infinite alternate' }}><CloudSVG w={80}/></div>
+      <div style={{ display:'flex', gap:5, marginTop:8 }}>
+        {[...Array(3)].map((_,i)=><CoinImg key={i}/>)}
+      </div>
+      <div style={{ animation:'sd-cloud 7s ease-in-out 1.5s infinite alternate' }}><CloudSVG w={76}/></div>
+    </div>
+
+    {/* RIGHT SIDE — 4 clouds, 1 coin accent */}
+    <div className="side-deco" style={{ position:'fixed', right:16, top:50, zIndex:5, pointerEvents:'none', display:'flex', flexDirection:'column', gap:32, alignItems:'flex-end' }}>
+      <div style={{ animation:'sd-cloud 5.5s ease-in-out 0.5s infinite alternate' }}><CloudSVG w={96}/></div>
+      <div style={{ marginRight:10, animation:'sd-cloud 4.5s ease-in-out 1.5s infinite alternate' }}><CloudSVG w={72}/></div>
+      <div style={{ display:'flex', gap:5, marginTop:8 }}>
+        {[...Array(3)].map((_,i)=><CoinImg key={i}/>)}
+      </div>
+      <div style={{ animation:'sd-cloud 6.5s ease-in-out 2s infinite alternate' }}><CloudSVG w={84}/></div>
+      <div style={{ marginRight:14, animation:'sd-cloud 5s ease-in-out 3s infinite alternate' }}><CloudSVG w={68}/></div>
+    </div>
+  </>
+);
+
+// ─── AVATAR COIN FLIP (intro 360deg spin on load, click spins 540deg to toggle) ─
+const AvatarCoinFlip = () => {
+  const [angle, setAngle] = useState(0);
+  const [hopCount, setHopCount] = useState(0);
+  const [hovered, setHovered] = useState(false);
+  const introTimerRef = useRef(null);
+
+  useEffect(() => {
+    // Wait briefly so Mario is visible first, then do a full 360deg coin spin landing back on Mario
+    introTimerRef.current = setTimeout(() => {
+      setAngle(360);
+      setHopCount(1);
+      introTimerRef.current = null;
+    }, 650);
+    return () => {
+      if (introTimerRef.current) clearTimeout(introTimerRef.current);
+    };
+  }, []);
+
+  const handleFlip = () => {
+    if (introTimerRef.current) {
+      clearTimeout(introTimerRef.current);
+      introTimerRef.current = null;
+    }
+    setAngle((a) => a + 540);
+    setHopCount((h) => h + 1);
+  };
+
+  const showingRealPhoto = (angle / 180) % 2 === 1;
+
+  const faceStyle = {
+    position: 'absolute',
+    inset: 0,
+    backfaceVisibility: 'hidden',
+    WebkitBackfaceVisibility: 'hidden',
+    border: `4px solid ${C.gold}`,
+    boxShadow: hovered
+      ? '4px 4px 0 #000, 0 0 14px rgba(248,195,0,0.7)'
+      : '4px 4px 0 #000, 8px 8px 0 rgba(0,0,0,0.3)',
+    background: C.sky,
+    overflow: 'hidden',
+    transition: 'box-shadow 0.15s ease',
+  };
+
+  return (
+    <button
+      type="button"
+      onClick={handleFlip}
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      aria-label={showingRealPhoto ? 'Show Mario pixel avatar' : 'Show real photo'}
+      title="Click to flip!"
+      style={{
+        flexShrink: 0,
+        width: 100,
+        height: 100,
+        padding: 0,
+        border: 'none',
+        background: 'transparent',
+        perspective: '700px',
+        cursor: 'pointer',
+        outline: 'none',
+      }}
+    >
+      <style>{`
+        @keyframes avatar-coin-hop-a {
+          0%   { transform: translateY(0) scale(1); }
+          40%  { transform: translateY(-14px) scale(1.06); }
+          100% { transform: translateY(0) scale(1); }
+        }
+        @keyframes avatar-coin-hop-b {
+          0%   { transform: translateY(0) scale(1); }
+          40%  { transform: translateY(-14px) scale(1.06); }
+          100% { transform: translateY(0) scale(1); }
+        }
+      `}</style>
+      <div
+        style={{
+          width: '100%',
+          height: '100%',
+          animation:
+            hopCount === 0
+              ? 'none'
+              : hopCount % 2 === 1
+                ? 'avatar-coin-hop-a 720ms cubic-bezier(0.22, 1, 0.36, 1)'
+                : 'avatar-coin-hop-b 720ms cubic-bezier(0.22, 1, 0.36, 1)',
+          transformStyle: 'preserve-3d',
+        }}
+      >
+        <div
+          style={{
+            position: 'relative',
+            width: '100%',
+            height: '100%',
+            transformStyle: 'preserve-3d',
+            transition: 'transform 720ms cubic-bezier(0.22, 1, 0.36, 1)',
+            transform: `rotateY(${angle}deg)`,
+          }}
+        >
+          {/* Front: Mario Pixel Avatar */}
+          <div style={{ ...faceStyle, transform: 'rotateY(0deg)' }}>
+            <img
+              src={marioAvatarImg}
+              alt="Ahmet Buğra Ertürk Mario pixel avatar"
+              width={92}
+              height={92}
+              draggable={false}
+              style={{ width: '100%', height: '100%', display: 'block', imageRendering: 'pixelated', objectFit: 'cover' }}
+            />
+          </div>
+          {/* Back: Real Photo */}
+          <div style={{ ...faceStyle, transform: 'rotateY(180deg)' }}>
+            <img
+              src={realPhotoImg}
+              alt="Ahmet Buğra Ertürk"
+              width={92}
+              height={92}
+              draggable={false}
+              style={{ width: '100%', height: '100%', display: 'block', objectFit: 'cover' }}
+            />
+          </div>
+        </div>
+      </div>
+    </button>
+  );
+};
+
+// ─── APP ─────────────────────────────────────────────────────────────────────
+const App = () => {
+  const [courseworkOpen, setCourseworkOpen] = useState(false);
+  const [gameBottom, setGameBottom] = useState(0);
+  const footerRef = useRef(null);
+
+  useEffect(() => {
+    const update = () => {
+      if (!footerRef.current) return;
+      const footerTop = footerRef.current.getBoundingClientRect().top;
+      const visible = Math.max(0, window.innerHeight - footerTop);
+      setGameBottom(visible);
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+    return () => {
+      window.removeEventListener('scroll', update);
+      window.removeEventListener('resize', update);
+    };
+  }, []);
+
+  return (
+    <div style={{ minHeight:'100vh', background:C.sky }}>
+      <BackgroundClouds />
+      {courseworkOpen && <CourseworkModal onClose={() => setCourseworkOpen(false)} />}
+
+      {/* ── TOP MARIO BAR ─────────────────────────────────────────────────── */}
+      <div className="mario-topbar" style={{ position:'relative', zIndex:10, background:C.dark, borderBottom:`4px solid ${C.gold}`, padding:'10px 24px', display:'flex', alignItems:'center', justifyContent:'space-between', gap:8 }}>
+        <div style={{ fontFamily:PX, fontSize:'clamp(7px, 2vw, 9px)', color:C.gold, textShadow:'2px 2px 0 #000', whiteSpace:'nowrap' }}>
+          ★ PLAYER ONE ★
+        </div>
+        <div style={{ fontFamily:PX, fontSize:'clamp(6.5px, 1.8vw, 8px)', color:C.white, textShadow:'1px 1px 0 #000', textAlign:'center', whiteSpace:'nowrap' }}>
+          WORLD 1-1
+        </div>
+        <div style={{ fontFamily:PX, fontSize:'clamp(6.5px, 1.8vw, 8px)', color:C.gold, textShadow:'1px 1px 0 #000', whiteSpace:'nowrap' }}>
+          ♥ ♥ ♥
+        </div>
+      </div>
+
+      {/* ── MAIN CONTENT ──────────────────────────────────────────────────── */}
+      <style>{`
+        .portfolio-main {
+          position: relative;
+          z-index: 10;
+          max-width: 960px;
+          margin: 0 auto;
+          padding: 28px 24px 200px;
+        }
+        .portfolio-grid {
+          display: grid;
+          grid-template-columns: 330px 1fr;
+          gap: 20px;
+          align-items: stretch;
+        }
+        .mario-footer {
+          position: relative;
+          z-index: 10;
+          margin-top: 20px;
+        }
+        @media (max-width: 1255px) {
+          .portfolio-main { padding: 24px 20px 20px; }
+          .mario-footer   { margin-top: 0; }
+        }
+        @media (max-width: 820px) {
+          .portfolio-grid { grid-template-columns: 1fr; gap: 16px; }
+          .portfolio-col-left,
+          .portfolio-col-right { display: contents !important; }
+          .sec-education  { order: 1; }
+          .sec-experience { order: 2; }
+          .sec-projects   { order: 3; }
+          .sec-skills     { order: 4; }
+          .sec-engagement { order: 5; }
+        }
+        @media (max-width: 600px) {
+          .mario-topbar      { padding: 10px 12px !important; }
+          .portfolio-main    { padding: 14px 12px 12px; }
+          .mario-box         { padding: 15px !important; }
+          .header-box        { flex-direction: column-reverse !important; gap: 14px !important; }
+          .header-bio        { max-width: none !important; }
+          .coursework-header { padding: 10px 14px !important; }
+          .coursework-body   { padding: 16px 14px !important; }
+        }
+      `}</style>
+      <main className="portfolio-main">
+
+        {/* HEADER BOX */}
+        <Box className="header-box" style={{ marginBottom:20, display:'flex', alignItems:'flex-start', gap:20, justifyContent:'space-between' }}>
+          <div style={{ flex:1, minWidth:0 }}>
+            <h1 className="pixel-cursor" style={{ fontFamily:PX, fontSize:'clamp(10px, 2.8vw, 14px)', color:C.gold, textShadow:'3px 3px 0 #000', marginBottom:10, lineHeight:1.8, wordBreak:'break-word' }}>
+              AHMET BUĞRA ERTÜRK
+            </h1>
+            <div style={{ fontFamily:PX, fontSize:'clamp(6.5px, 1.8vw, 8px)', color:C.white, textShadow:'1px 1px 0 #000', marginBottom:12, lineHeight:2 }}>
+              CE + PHYSICS · KOÇ UNIVERSITY
+            </div>
+            <p className="header-bio" style={{ fontFamily:VT, fontSize:'19px', color:'#ccd', lineHeight:1.5, marginBottom:14, maxWidth:560 }}>
+              Junior (3rd-year) Computer Engineering &amp; Physics double major at Koç University
+              (GPA: 3.95/4.00, Full Merit-Based Scholarship). Working at the intersection of quantum
+              information, quantum optics, artificial intelligence, and high-performance computing.
+              Also interested in low-level systems software and parallel programming.
+            </p>
+            <div style={{ display:'flex', flexWrap:'wrap', gap:8 }}>
+              <SLink href="https://github.com/ahmetbugraerturk"       icon={<Github   size={13}/>} label="GitHub"   />
+              <SLink href="https://linkedin.com/in/ahmetbugraerturk/" icon={<Linkedin size={13}/>} label="LinkedIn" />
+              <SLink href="mailto:aerturk23@ku.edu.tr"                icon={<Mail     size={13}/>} label="Email"    />
+              <SLink href="/resume.pdf"                               icon={<FileText size={13}/>} label="Resume"   />
+            </div>
+          </div>
+          {/* Clickable Mario coin-flip avatar (Mario pixel <-> real photo) */}
+          <AvatarCoinFlip />
+        </Box>
+
+        {/* Brick divider */}
+        <div style={{ height:16, background:'#C84B0C', borderTop:'3px solid #8B3100', borderBottom:'3px solid #8B3100', marginBottom:20,
+          backgroundImage:`repeating-linear-gradient(90deg,#8B3100 0px,#8B3100 2px,transparent 2px,transparent 32px)` }} />
+
+        {/* TWO COLUMNS — left wider, right narrower, equal height via flex stretch */}
+        <div className="portfolio-grid">
+
+          {/* LEFT */}
+          <div className="portfolio-col-left" style={{ display:'flex', flexDirection:'column', gap:16, height:'100%' }}>
+
+            <Box className="sec-education">
+              <SHead icon="♦" label="EDUCATION" />
+              <div style={{ fontFamily:VT, fontSize:'19px', color:C.white, marginBottom:2 }}>Koç University</div>
+              <div style={{ fontFamily:VT, fontSize:'17px', color:'#aac', marginBottom:2 }}>BSc Computer Eng. &amp; Physics (Double Major)</div>
+              <div style={{ fontFamily:VT, fontSize:'17px', color:C.green, marginBottom:2 }}>GPA: 3.95 / 4.00</div>
+              <div style={{ fontFamily:VT, fontSize:'17px', color:C.gold, marginBottom:6 }}>2023 – Present</div>
+              <div style={{ fontFamily:VT, fontSize:'16px', color:'#99b', marginBottom:10, lineHeight:1.4 }}>
+                Tracks: AI · Computational Physics · Quantum &amp; Photonic
+              </div>
+              <div style={{ fontFamily:VT, fontSize:'16px', color:'#ccd', marginBottom:14, lineHeight:1.45, borderTop:'1px solid rgba(248,195,0,0.2)', paddingTop:8 }}>
+                <div>· Full Merit-Based Scholarship</div>
+                <div>· TÜBİTAK 2205 Undergraduate Scholar</div>
+                <div>· 4 × Vehbi Koç Honor Awards</div>
+                <div>· YKS 2023: Ranked 624th (Top 0.02%, Quantitative)</div>
+              </div>
+              <button onClick={() => setCourseworkOpen(true)}
+                style={{ fontFamily:PX, fontSize:'7px', color:C.dark, background:C.gold, border:`2px solid ${C.brown}`, padding:'7px 11px', boxShadow:'3px 3px 0 #000', cursor:'pointer', display:'flex', alignItems:'center', gap:6 }}>
+                ★ COURSEWORK
+              </button>
+            </Box>
+
+            <Box className="sec-engagement">
+              <SHead icon="♣" label="ENGAGEMENT" />
+              <EngItem
+                role="FRC Team Mentor & Alumni Captain"
+                org="Tekno NFL (FRC Team 8242)"
+                period="2019–Present"
+                desc="Mentoring high schoolers on engineering design; previously led the team to the Rookie Inspiration Award (2020) as Captain."
+              />
+              <EngItem
+                role="Academic Committee Leader"
+                org="Koç University ACM Student Chapter"
+                period="2025–2026"
+                desc="Led academic initiatives and managed relationships with guest researchers."
+              />
+            </Box>
+
+            {/* Skills stretches to fill remaining height */}
+            <Box className="sec-skills" style={{ flex:1 }}>
+              <SHead icon="♠" label="SKILLS" />
+              <SkillGroup label="PROGRAMMING" items={['Python', 'C/C++', 'Java', 'MATLAB', 'Bash']} />
+              <SkillGroup label="FRAMEWORKS & TOOLS" items={['PyTorch', 'JAX', 'Qiskit', 'QuTiP', 'OpenMP', 'CUDA', 'Linux HPC (Slurm)']} />
+              <SkillGroup label="DOMAINS" items={['Quantum Computing', 'Quantum Optics', 'Experimental Design', 'Deep Learning', 'Parallel Computing']} />
+              <SkillGroup label="LANGUAGES" items={['English (Professional)', 'Turkish (Native)']} />
+            </Box>
+
+          </div>
+
+          {/* RIGHT */}
+          <div className="portfolio-col-right" style={{ display:'flex', flexDirection:'column', gap:16, height:'100%' }}>
+
+            <ExperienceTimeline className="sec-experience" />
+
+            {/* Projects stretches to fill remaining height */}
+            <Box className="sec-projects" style={{ flex:1 }}>
+              <SHead icon="◆" label="PROJECTS" />
+              <ProjItem
+                name="Quantum NLP"
+                tags="Qiskit · lambeq · PyTorch"
+                href="https://github.com/ahmetbugraerturk/quantum-nlp"
+                bullets={[
+                  'Evaluated Quantum NLP binary classification using DisCoCat and an IQP ansatz against an LSTM baseline.',
+                  'Showed quantum models avoid catastrophic interference via Hilbert space tensor structure and generalize well in low-data regimes.',
+                ]}
+              />
+              <ProjItem
+                name="Syscall Sandbox"
+                tags="C · Linux · eBPF · OS"
+                href="https://github.com/ahmetbugraerturk/syscall-sandbox"
+                bullets={[
+                  'Built a Linux sandboxing tool combining an eBPF tracepoint syscall monitor, a Linux Kernel Module process-tree tracker, and ptrace-based blocking.',
+                ]}
+              />
+            </Box>
+
+          </div>
+        </div>
+
+        {/* Coin divider */}
+        <div style={{ display:'flex', justifyContent:'center', flexWrap:'wrap', gap:8, padding:'16px 0 0', opacity:0.6 }}>
+          {Array(12).fill(0).map((_, i) => (
+            <div key={i} style={{ width:16, height:16, background:C.gold, border:'2px solid #B8920B', boxShadow:'2px 2px 0 #000', imageRendering:'pixelated' }} />
+          ))}
+        </div>
+
+      </main>
+
+      {/* ── FIXED MARIO GAME ────────────────────────────────────────────── */}
+      <MarioGame bottomOffset={gameBottom} paused={courseworkOpen} />
+
+      {/* ── SIDE DECORATIONS (visible on wide screens) ─────────────────── */}
+      <SideDecos />
+
+      {/* ── FOOTER ──────────────────────────────────────────────────────── */}
+      <div ref={footerRef} className="mario-footer" style={{
+        background:C.dark, borderTop:`4px solid ${C.gold}`,
+        padding:'10px 16px', textAlign:'center',
+      }}>
+        <span style={{ fontFamily:PX, fontSize:'clamp(6px, 1.6vw, 7px)', color:C.gold, textShadow:'1px 1px 0 #000', lineHeight:2 }}>
+          © 2026 AHMET BUĞRA ERTÜRK &nbsp;·&nbsp; THANK YOU FOR PLAYING!
+        </span>
+      </div>
+    </div>
+  );
+};
 
 export default App;
